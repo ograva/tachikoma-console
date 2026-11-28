@@ -14,7 +14,8 @@ Last updated: 2026-11-25
 
 | ID | Workstream | Agent | Phase | Status | Depends on |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| W-14 | Migration spike: `firebase/ai` + @angular/fire, App Check debug token, temperature support (D5), proxy host for mocks | Athena | 9 (spike) | Awaiting owner | Owner decisions D1–D8 and console tasks (`docs/context/MIGRATION_FIREBASE_AI_LOGIC.md` §4, §7) |
+| W-14 | Migration spike: `firebase/ai` + @angular/fire, App Check debug token, temperature support (D5), proxy host for mocks | Athena | 9 (spike) | Awaiting owner | D1–D4 and D6–D8 decided (2026-11-25/28); D5 is the spike's question. Owner console tasks pending: enable AI Logic on Blaze, reCAPTCHA Enterprise + App Check, debug token, disable sign-up, auth mode (plan §7) |
+| W-17 | Migration Phase 3–4: Architecture (AiService, App Check, model catalog, invite-only access), ADL entries, CONSTRAINTS AI-SDK update, ADL-006 superseded; then `/align` with PRD v2.0. Fold in W-15 (same Architecture revision). | Watson (+ /align) | 3–4 | Proposed | Owner approval of PRD v2.0 |
 | W-15 | Architecture backfill: roundtable/status bar (CHAT-005, OPER-007) and the new sync design (SyncTarget, single-document collections, shared conflict rule) | Watson | 3–4 | Proposed | None |
 | W-16 | Shards: back-fill CHAT-005 and OPER-007; follow-up bug shards (below) | Poe | 7 | Proposed | W-15 |
 
