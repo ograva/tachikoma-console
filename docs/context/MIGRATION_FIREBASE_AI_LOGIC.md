@@ -69,7 +69,7 @@ Not yet read in full: system instructions, count tokens, model parameters, safet
 | :- | :--- | :--- |
 | D1 | **Drop BYOK entirely.** Remove the key UI, key storage and sync, `EncryptionService` and the key tests. | Decided |
 | D2 | **Gemini Developer API** (Spark free tier) to start. | Decided (as recommended) |
-| D3 | **Signed-in users plus anonymous guests** may call the AI. Every call is tied to a Firebase uid. | Decided |
+| D3 | **Invite list (revised 2026-11-28; was "signed-in + anonymous guests").** Only accounts the owner approves may call the AI while the release is private. Zero-cost enforcement: (1) disable self-sign-up in Firebase Auth so only owner-created accounts exist; (2) AI Logic authenticated-users mode, so only signed-in accounts can call it; (3) anonymous guests may browse but get no AI. The UI hides AI actions for non-invited users. A server-side claim check would need a Cloud Function (Blaze), so it's rejected under Goal 5. | Decided; enforcement verified in the spike |
 | D4 | About **20 requests/min per user**, limited-use App Check tokens, and a budget alert. The owner configures these in the console. | Decided (as recommended) |
 | D5 | Persona temperature | **Open**: settled by the spike (§6) |
 | D6 | Per-agent and per-user model pickers, with the approved list and token limits from Remote Config plus a static fallback | Decided (as recommended) |
@@ -93,7 +93,8 @@ Not yet read in full: system instructions, count tokens, model parameters, safet
 2. A real call through a dev project with a debug token: `systemInstruction`, `countTokens`, `usageMetadata`, and a `429` path.
 3. **Temperature:** which recommended models accept it, and what happens when it is sent (ignored or `400`). This settles D5.
 4. The exact proxy host and request shape, for Playwright mocks (D8).
-5. Read the unread doc pages listed in §2 and update this file.
+5. **D3 enforcement:** confirm that AI Logic authenticated-users mode rejects **anonymous** users, and that self-sign-up can be disabled on the **Spark** plan. If either fails, report the gap. The fallback is a UI-only gate, documented as a known limitation.
+6. Read the unread doc pages listed in §2 (auth mode first) and update this file.
 
 ## 7. Delivery through the cohort
 

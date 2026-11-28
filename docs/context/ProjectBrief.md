@@ -77,12 +77,12 @@ Existing multi-agent stacks are often backend-heavy and slow to iterate. SAC clo
 
 * **Session Memory Manager:** Applies sliding-window pruning and lightweight summaries in long threads. This keeps context quality stable.
 
-* **Zero-Setup AI Access (replaces BYOK in v1.2):** AI works on first launch with no API key to find, paste or validate. Calls go through Firebase AI Logic, protected by App Check, with per-user rate limits. Signed-in users and anonymous guests can both use it, and every call is tied to a Firebase user. Quota exhaustion is shown clearly, never as a silent failure.
+* **Zero-Setup AI Access (replaces BYOK in v1.2):** AI works on first launch with no API key to find, paste or validate. Calls go through Firebase AI Logic, protected by App Check, with per-user rate limits. While the release is private, only invited, signed-in accounts can use it, and every call is tied to a Firebase user. Quota exhaustion is shown clearly, never as a silent failure.
 
 ### **6\. Scope Definition**
 
 * **In Scope (v1):**
-  * Managed AI access through Firebase AI Logic for signed-in users and anonymous guests, with per-user limits and clear quota messaging (v1.2; replaces the client-side BYOK flow).
+  * Managed AI access through Firebase AI Logic for invited, signed-in users (invite-only while private; anonymous guests browse without AI), with per-user limits and clear quota messaging (v1.2; replaces the client-side BYOK flow).
   * Three core personas with configurable prompts and deterministic orchestration.
   * Structured outputs with schema validation and fallback rendering behavior.
   * Internal reasoning visibility toggles for advanced users.
@@ -132,7 +132,7 @@ Existing multi-agent stacks are often backend-heavy and slow to iterate. SAC clo
   * Which single provider/model combination is the default for launch benchmarking?
   * What prompt and data handling is acceptable now that AI calls go through a managed Firebase proxy rather than the user's own key? (Reframed in v1.2.)
   * Should guests get a lower per-user limit than signed-in users once usage data exists?
-  * Before a public launch: what gates access (invite list, sign-in only, waitlist), and do the free-tier quota and Goal 5 still hold?
+  * _Resolved for the private stage (2026-11-28):_ AI access is **invite-only**: owner-created accounts, with self-sign-up disabled and AI Logic authenticated-users mode on. Anonymous guests can browse but get no AI. Before a public launch, revisit the gate and whether the free-tier quota and Goal 5 still hold.
 
 ### **9\. Timeline & Milestones**
 
