@@ -2,7 +2,7 @@
 
 | Version | Status | Date | Owner |
 | :---- | :---- | :---- | :---- |
-| 1.4 | Draft | 2026-11-23 | Jason (PM) |
+| 2.0 | Draft | 2026-11-28 | Jason (PM) |
 
 ## 1. Executive Summary
 
@@ -10,7 +10,7 @@ Stand Alone Chat (SAC) is a browser-first multi-agent workspace built on Tachiko
 
 This PRD is reconstruction-oriented. The app already contains meaningful shipped capability across authentication, persistence, agent management, synchronized storage, token tracking, and orchestration. The goal is to convert those capabilities and near-term gaps into a usable product definition that matches the current architecture and constraints.
 
-Version 1.3 is the immediate baseline and must be treated as active product scope.
+Version 2.0 is the active product scope. **It replaces bring-your-own-key (BYOK) with zero-setup AI access through Firebase AI Logic, invite-only while the release is private** (ProjectBrief v1.2; owner decisions D1–D8 in [MIGRATION_FIREBASE_AI_LOGIC.md](MIGRATION_FIREBASE_AI_LOGIC.md)). Earlier versions: 1.3 baseline, 1.4 as-built CHAT-005 and OPER-007.
 
 The primary success hypothesis is that users will prefer SAC over ad hoc multi-chat workflows if the product combines configurable agent teams, reliable session continuity, and guardrails.
 
@@ -32,19 +32,21 @@ Detailed user stories, acceptance criteria, priorities, and test IDs are maintai
 
 This module governs entry, account persistence, and safe storage of operational settings. It matters because SAC already behaves like a durable workspace rather than a stateless demo.
 
-Current baseline: authentication, anonymous mode, encrypted cloud key storage, and first-login sync already exist. The product assumption is that local-first state remains available even when cloud sync is unavailable.
+Current baseline: authentication, anonymous mode, encrypted cloud key storage, and first-login sync already exist. **v2.0:** AI no longer needs a user key. Calls go through Firebase AI Logic, protected by App Check. While the release is private, **only invited accounts can use AI**: self-sign-up is off and the owner creates accounts. **Guests can still browse** (anonymous mode, local agents and chats), but every AI action shows an "invite only" notice, and the register page becomes an "invite only, contact the owner" notice. Stored keys are deleted on first run (D7). The product assumption is that local-first state remains available even when cloud sync is unavailable.
 
 Stories:
 
 - AUTH-001 Sign In And Resume
-- AUTH-002 Save API Credentials Safely
+- AUTH-002 Save API Credentials Safely (**Superseded in v2.0** by AUTH-004; BYOK removed)
 - AUTH-003 Choose First-Login Sync Strategy
+- AUTH-004 Use AI Without Managing A Key (added v2.0)
+- AUTH-005 Invite-Only AI Access During The Private Release (added v2.0)
 
 ### AGNT - Agent Profiles and Instruction Design
 
 This module defines how users create, edit, and govern personas. It matters because configuration depth is one of SAC's strongest differentiators.
 
-Current baseline: profile CRUD, default agents, model assignment, tri-mode instruction editing, and AI-assisted basic persona drafting are in scope. The product must continue to treat the model layer as canonical and preserve historical chat snapshots when profiles change.
+Current baseline: profile CRUD, default agents, model assignment, tri-mode instruction editing, and AI-assisted basic persona drafting are in scope. The product must continue to treat the model layer as canonical and preserve historical chat snapshots when profiles change. **v2.0:** the approved model list and per-model token limits come from Remote Config, with a static fallback (D6); no preview or `-latest` models. **Per-agent temperature is an open item** (§7, D5): current Gemini models through Firebase AI Logic may not accept it, and the spike decides whether AGNT-002 keeps, drops or remaps it. Persona drafting (AGNT-004) and conversion (AGNT-003) use the same AI service as chat.
 
 Stories:
 
@@ -98,19 +100,19 @@ Stories:
 
 This module covers token consumption, throttling, quota handling, and product telemetry. It matters because multi-agent systems amplify cost, latency, and failure visibility requirements.
 
-Current baseline: token counting logic, rolling request metrics, rate-limit controls, retry behavior, and export-friendly session data exist. Operational telemetry is user-facing only where it supports safe and understandable chat execution.
+Current baseline: token counting logic, rolling request metrics, rate-limit controls, retry behavior, and export-friendly session data exist. **v2.0:** quotas are the **project's** Firebase AI Logic limits on the Blaze plan plus a **per-user limit (~20 requests/min)**, not the user's own Gemini plan. The user-chosen rate-tier selector (15/1000 RPM) and free-tier daily meters are removed. The status bar and failed-step card show per-user limit and quota (429) states clearly. The owner's spend ceiling and budget alerts are console-side (ProjectBrief Goal 5). Operational telemetry is user-facing only where it supports safe and understandable chat execution.
 
 Stories:
 
 - OPER-001 Track Token Usage During Sessions
-- OPER-002 Handle Quota And Throttle Failures Clearly
+- OPER-002 Handle Quota And Throttle Failures Clearly (v2.0: project quota and per-user limit)
 - OPER-003 Capture Quality And Performance Signals
 - OPER-007 See Operational Limits In A Compact Status Bar (added v1.4, documented as built)
 
 ## 4. User Journey Map
 
 1. Landing and authentication: the user signs in, continues anonymously, or resumes.
-2. Configuration check: the user confirms or enters an API key and selected model.
+2. Access check: an invited user signs in and AI is ready immediately, with no key to enter. A guest can browse and set up agents, but AI actions show an "invite only" notice.
 3. Persona setup: the user drafts a persona from intent and optionally edits it in advanced mode.
 4. New chat setup: the user creates a chat, selects agents, and optionally adds a title and description.
 5. Context enrichment: the user can upload text files or add descriptive context.
@@ -123,7 +125,7 @@ Stories:
 
 Performance: Primary chat and profile routes must target LCP <= 2.5s on broadband desktop and <= 3.5s on mid-range mobile for authenticated repeat visits. A standard 3-agent response cycle should keep P95 per-agent latency <= 2.0s excluding upstream provider outages.
 
-Security: Authentication uses Firebase-backed identity with per-user data isolation in Firestore. Cloud-stored API keys must be encrypted with user-scoped encryption before write, and no plaintext key may be written to Firestore.
+Security: Authentication uses Firebase-backed identity with per-user data isolation in Firestore. **v2.0:** no AI credentials exist on the client. Gemini is reached only through Firebase AI Logic with App Check enforced (reCAPTCHA Enterprise, limited-use tokens for replay protection). AI Logic authenticated-users mode is on, self-sign-up is disabled while the release is private, and the web API key is restricted to the app's domains and required APIs. Previously stored `geminiApiKey*` values are deleted locally and in Firestore on first run.
 
 Accessibility: All new SAC workflows must meet WCAG 2.1 AA for keyboard navigation, focus visibility, semantic labels, contrast, and status/error announcement.
 
@@ -139,14 +141,18 @@ Scalability: The product must support at least 1,000 stored chat sessions per us
 - Full enterprise policy administration, RBAC, or organization tenancy.
 - Broad provider marketplace support beyond the current Gemini-centered implementation.
 - Team preset sharing marketplace or public persona exchange.
+- Bring-your-own Gemini API key (removed in v2.0; no supported path in Firebase AI Logic).
+- Public launch / general availability. v2.0 is a private release for the owner and invited testers.
 
 ## 7. Open Questions & Dependencies
 
 1. Should conversation summarization return as an explicit feature, given the current app mostly relies on sliding context? Owner: Product.
 2. How much token/quota visibility should be surfaced in the UI versus retained as internal diagnostics? Owner: Product + Design. _v1.4: partially resolved. Model, TPM, context % and RPM are surfaced in the compact status bar (OPER-007); deeper diagnostics are still open._
-3. What is the approved analytics boundary for collecting session quality signals while honoring BYOK privacy expectations? Owner: Product + QA.
+3. What is the approved analytics boundary for collecting session quality signals now that AI calls go through a managed Firebase proxy? Owner: Product + QA. _(Reframed in v2.0.)_
 4. Should the default Gemini model be locked to the current constraint baseline unless Architecture and Constraints are updated together? Owner: Product + Architecture.
 5. Should AI-assisted persona drafting use only the default model policy or allow per-user draft-model override in v1.3? Owner: Product + Architecture.
+6. **(v2.0, D5) Persona temperature:** if current models reject temperature, keep it only for models that accept it, drop it, or remap the `temp` field (e.g. to `thinkingLevel` or prompt style)? Owner: Product + Architecture. Decided after the migration spike.
+7. **(v2.0)** At a public launch: do guests get AI access, and at what per-user limit? Owner: Product.
 
 ## 8. Success Metrics
 
@@ -155,3 +161,5 @@ Scalability: The product must support at least 1,000 stored chat sessions per us
 - P95 per-agent latency <= 2.0s in standard 3-agent cycles. Tracking: client-side latency events aggregated through Analytics and optionally mirrored to Firestore aggregates.
 - Structured response validity >= 99% for protocol-rendered outputs. Tracking: protocol-level validation counters stored as aggregate telemetry without raw secret payloads.
 - Day-30 return rate >= 35% for activated authenticated users. Tracking: Firebase Analytics cohort retention using login and chat engagement events.
+- **(v2.0)** Monthly AI spend under the owner-set ceiling. Tracking: Cloud Billing budget alerts at 50%, 80% and 100% (ProjectBrief Goal 5).
+- **(v2.0)** <= 5% of rounds per week end in a quota-throttled failed-step card. Tracking: ORCH-004 failure codes for quota/429, aggregated through Analytics.
