@@ -10,7 +10,7 @@
 
 | Version | Date | Author | Summary of Changes |
 | :---- | :---- | :---- | :---- |
-| v1.2 | 2026-11-25 | Mary | Private release stage (owner and invited testers; no public launch yet). Firebase AI Logic migration: BYOK replaced by zero-setup managed AI access (owner decisions D1–D8); cost guardrail on the Spark free tier; risks updated for the shared project quota and the loss of persona temperature; stale constraints corrected (Angular 20, CONSTRAINTS.md exists, cross-device sync shipped). |
+| v1.2 | 2026-11-25 (rev. 2026-11-28) | Mary | Blaze plan with an owner-set spend ceiling (revised from the free tier). Private release stage (owner and invited testers; no public launch yet). Firebase AI Logic migration: BYOK replaced by zero-setup managed AI access (owner decisions D1–D8); cost guardrail (spend ceiling); risks updated for the shared project quota and the loss of persona temperature; stale constraints corrected (Angular 20, CONSTRAINTS.md exists, cross-device sync shipped). |
 | v1.1 | 2026-05-28 | Mary | Expanded KPIs, quantified pain, deepened features, clarified constraints, and added open questions. |
 | v1.0 | 2026-05-28 | Mary | Initial draft capturing the core multi-agent personality framework. |
 
@@ -60,12 +60,11 @@ Existing multi-agent stacks are often backend-heavy and slow to iterate. SAC clo
   * *Metric:* >= 99% schema-valid responses without UI-breaking parse failures.
   * *Baseline:* Approx. 85% to 92% strict-parse success in unconstrained free-text prompts.
 
-* **Goal 5: Run at zero AI cost while the product proves itself (added v1.2).**
-  * *Metric:* Monthly AI spend = $0. All Gemini usage stays within the Firebase **Spark plan free tier** (Gemini Developer API via Firebase AI Logic); no billing account is linked.
+* **Goal 5: Keep AI cost small and predictable (added v1.2; revised 2026-11-28 for Blaze).**
+  * *Metric:* Monthly AI spend stays under an **owner-set ceiling** on the Firebase **Blaze** plan (pay-as-you-go), with budget alerts at 50%, 80% and 100%. The owner chose Blaze to experience the full app (higher limits, all models and features) and accepts a modest cost.
   * *Metric:* <= 5% of rounds per week end in a quota-throttled failed-step card (tracked from ORCH-004 failure codes for quota/429).
-  * *Baseline:* New with the migration. Previously every user paid for their own key (BYOK), so the project had no AI cost and no shared quota.
-  * *Note:* Throttling under heavy use is an accepted trade-off. Moving to Blaze (paid) is a later, explicit owner decision with its own spend ceiling.
-  * *Release stage (v1.2):* **private.** SAC is not open to the general public yet: the users are the owner and invited testers. The free-tier quota and Goal 5 are sized for that audience. A public launch is a separate, explicit owner decision that must revisit Goal 5, Risk 1 and Risk 4 first.
+  * *Baseline:* New with the migration. Previously every user paid for their own key (BYOK), so the project had no AI cost.
+  * *Release stage:* **private.** SAC is not open to the general public yet: the users are the owner and invited testers. The ceiling is sized for that audience. A public launch is a separate, explicit owner decision that must revisit Goal 5, Risk 1 and Risk 4 first.
 
 ### **5\. High-Level Feature Areas**
 
@@ -90,7 +89,6 @@ Existing multi-agent stacks are often backend-heavy and slow to iterate. SAC clo
 * **Out of Scope (v1):**
   * Multi-user collaboration, organization workspaces, and role-based access controls.
   * Bring-your-own Gemini API key (removed in v1.2: Firebase AI Logic has no supported BYOK path, and keeping both would mean two AI stacks to build and test).
-  * Paid AI tier or linking a billing account (Blaze). This is a later, explicit owner decision.
   * Public launch / general availability. v1 runs as a private release for the owner and invited testers.
   * _Correction (v1.2): accounts and cross-device sync were listed here in v1.1 but have since shipped (AUTH, SYNC modules)._
   * Retrieval-augmented generation, vector databases, and document ingestion pipelines.
@@ -111,7 +109,7 @@ Existing multi-agent stacks are often backend-heavy and slow to iterate. SAC clo
 * **Risk 1: Shared project quota during multi-agent bursts (revised v1.2)**
   * *Description:* All users now share one Firebase project's free-tier quota. One round makes several calls, so a few active users can exhaust it and throttle everyone.
   * *Likelihood:* High | *Impact:* High
-  * *Mitigation:* Per-user rate limit (~20 requests/min), adaptive pacing and retry budget, explicit quota messaging in the failed-step card, and the Goal 5 throttling metric. Blaze stays an owner decision.
+  * *Mitigation:* Blaze raises project limits beyond the free tier. Also a per-user rate limit (~20 requests/min), adaptive pacing and retry budget, explicit quota messaging in the failed-step card, the Goal 5 throttling metric, and budget alerts.
 
 * **Risk 2: Structured output failures in edge prompts**
   * *Description:* Malformed payloads can cascade into UI render faults or silent data loss.
